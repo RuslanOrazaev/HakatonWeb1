@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "room_1783144677982",
+    "name": "volandemort",
+    "capacity": 2,
+    "requiredGender": "Any",
+    "preferredSleepMode": "Сова",
+    "preferredFaculty": "информатика",
+    "interests": []
+  }
+]

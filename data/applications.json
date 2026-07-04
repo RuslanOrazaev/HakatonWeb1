@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "app_1783145150241",
+    "studentId": "std_1783138636579_6fn1k_0",
+    "roomId": "room_1783144677982",
+    "status": "approved",
+    "reason": "",
+    "timestamp": "04.07.2026, 13:05:50"
+  },
+  {
+    "id": "app_1783145172174",
+    "studentId": "std_1783138636580_td9b5_17",
+    "roomId": "room_1783144677982",
+    "status": "rejected",
+    "reason": "не понравились",
+    "timestamp": "04.07.2026, 13:06:12"
+  }
+]
