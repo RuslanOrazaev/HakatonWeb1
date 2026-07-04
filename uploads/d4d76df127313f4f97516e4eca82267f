@@ -1,0 +1,236 @@
+const fs = require("fs");
+
+const students = [
+  {
+    name: "Иван Петров",
+    gender: "мужской",
+    birthdate: "2002-04-12",
+    sleepMode: "ночной",
+    faculty: "Информатика",
+    course: 3,
+    group: "ИС-31",
+    studiesForm: "очная",
+    workProjects: "стартап,стажировка",
+    interests: "IT,робототехника,игры"
+  },
+  {
+    name: "Анна Соколова",
+    gender: "женский",
+    birthdate: "2003-09-21",
+    sleepMode: "утренний",
+    faculty: "Дизайн",
+    course: 2,
+    group: "ДЗ-21",
+    studiesForm: "очная",
+    workProjects: "фриланс",
+    interests: "дизайн,музыка,искусство"
+  },
+  {
+    name: "Дмитрий Кузнецов",
+    gender: "мужской",
+    birthdate: "2001-01-30",
+    sleepMode: "ночной",
+    faculty: "Инженерия",
+    course: 4,
+    group: "ИН-41",
+    studiesForm: "очная",
+    workProjects: "исследования,робототехника",
+    interests: "электроника,ИИ,роботы"
+  },
+  {
+    name: "Елена Морозова",
+    gender: "женский",
+    birthdate: "2002-07-18",
+    sleepMode: "утренний",
+    faculty: "Экономика",
+    course: 3,
+    group: "ЭК-32",
+    studiesForm: "заочная",
+    workProjects: "банк,аналитика",
+    interests: "финансы,инвестиции,чтение"
+  },
+  {
+    name: "Артём Волков",
+    gender: "мужской",
+    birthdate: "2000-11-05",
+    sleepMode: "ночной",
+    faculty: "Информатика",
+    course: 5,
+    group: "ИС-51",
+    studiesForm: "очная",
+    workProjects: "стартап,фриланс",
+    interests: "программирование,игры,ИИ"
+  },
+  {
+    name: "Мария Иванова",
+    gender: "женский",
+    birthdate: "2004-03-14",
+    sleepMode: "утренний",
+    faculty: "Медицина",
+    course: 1,
+    group: "МД-11",
+    studiesForm: "очная",
+    workProjects: "больница",
+    interests: "биология,здоровье,спорт"
+  },
+  {
+    name: "Сергей Лебедев",
+    gender: "мужской",
+    birthdate: "2002-12-09",
+    sleepMode: "ночной",
+    faculty: "Физика",
+    course: 3,
+    group: "ФЗ-31",
+    studiesForm: "очная",
+    workProjects: "лаборатория,исследования",
+    interests: "квантовая физика,математика,ИИ"
+  },
+  {
+    name: "Ольга Фёдорова",
+    gender: "женский",
+    birthdate: "2001-06-27",
+    sleepMode: "утренний",
+    faculty: "Информатика",
+    course: 4,
+    group: "ИС-42",
+    studiesForm: "заочная",
+    workProjects: "тестирование,фриланс",
+    interests: "автоматизация,чтение,QA"
+  },
+  {
+    name: "Никита Смирнов",
+    gender: "мужской",
+    birthdate: "2003-02-11",
+    sleepMode: "ночной",
+    faculty: "Дизайн",
+    course: 2,
+    group: "ДЗ-22",
+    studiesForm: "очная",
+    workProjects: "стартап",
+    interests: "UI/UX,музыка,игры"
+  },
+  {
+    name: "Екатерина Волкова",
+    gender: "женский",
+    birthdate: "2002-08-08",
+    sleepMode: "утренний",
+    faculty: "Право",
+    course: 3,
+    group: "ПР-31",
+    studiesForm: "очная",
+    workProjects: "стажировка,суд"
+    ,interests: "право,дебаты,чтение"
+  },
+  {
+    name: "Павел Орлов",
+    gender: "мужской",
+    birthdate: "2000-05-19",
+    sleepMode: "ночной",
+    faculty: "Информатика",
+    course: 5,
+    group: "ИС-52",
+    studiesForm: "заочная",
+    workProjects: "фриланс,стартап",
+    interests: "кибербезопасность,CTF,ИИ"
+  },
+  {
+    name: "София Зайцева",
+    gender: "женский",
+    birthdate: "2003-10-02",
+    sleepMode: "утренний",
+    faculty: "Инженерия",
+    course: 2,
+    group: "ИН-21",
+    studiesForm: "очная",
+    workProjects: "лаборатория",
+    interests: "робототехника,математика,дизайн"
+  },
+  {
+    name: "Андрей Белов",
+    gender: "мужской",
+    birthdate: "2001-09-16",
+    sleepMode: "ночной",
+    faculty: "Экономика",
+    course: 4,
+    group: "ЭК-41",
+    studiesForm: "очная",
+    workProjects: "банк,аналитика",
+    interests: "инвестиции,криптовалюта,финансы"
+  },
+  {
+    name: "Юлия Попова",
+    gender: "женский",
+    birthdate: "2004-01-25",
+    sleepMode: "утренний",
+    faculty: "Информатика",
+    course: 1,
+    group: "ИС-11",
+    studiesForm: "очная",
+    workProjects: "нет",
+    interests: "программирование,искусство,музыка"
+  },
+  {
+    name: "Роман Киселёв",
+    gender: "мужской",
+    birthdate: "2002-06-03",
+    sleepMode: "ночной",
+    faculty: "Физика",
+    course: 3,
+    group: "ФЗ-32",
+    studiesForm: "очная",
+    workProjects: "лаборатория,исследования",
+    interests: "астрономия,математика,ИИ"
+  },
+  {
+    name: "Алина Гаврилова",
+    gender: "женский",
+    birthdate: "2003-04-29",
+    sleepMode: "утренний",
+    faculty: "Дизайн",
+    course: 2,
+    group: "ДЗ-23",
+    studiesForm: "заочная",
+    workProjects: "фриланс",
+    interests: "иллюстрация,UI,фотография"
+  },
+  {
+    name: "Виктор Наумов",
+    gender: "мужской",
+    birthdate: "2001-11-22",
+    sleepMode: "ночной",
+    faculty: "Информатика",
+    course: 4,
+    group: "ИС-43",
+    studiesForm: "очная",
+    workProjects: "стартап,стажировка",
+    interests: "ИИ,робототехника,игры"
+  },
+  {
+    name: "Полина Сидорова",
+    gender: "женский",
+    birthdate: "2002-02-17",
+    sleepMode: "утренний",
+    faculty: "Медицина",
+    course: 3,
+    group: "МД-31",
+    studiesForm: "очная",
+    workProjects: "больница,исследования",
+    interests: "здоровье,спорт,биология"
+  }
+];
+
+const header =
+  "имя,пол,дата_рождения,режим_сна,факультет,курс,группа,форма_обучения,проекты,интересы";
+
+const csv = [
+  header,
+  ...students.map(s =>
+    Object.values(s)
+      .map(v => `"${String(v).replace(/"/g, '""')}"`)
+      .join(",")
+  )
+].join("\n");
+
+fs.writeFileSync("students.csv", csv, "utf8");
+
+console.log("students.csv создан. Записей:", students.length);

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dormitory Control Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    /* Анимация плавного появления всплывающих уведомлений */
+    @keyframes slideIn {
+      from { transform: translateY(100%) scale(0.9); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .toast-animate {
+      animation: slideIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen text-slate-800 font-sans relative">
+
+  <!-- Контейнер для Тостов (Уведомлений) — Самый верхний уровень z-[110] -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[110] space-y-2 pointer-events-none"></div>
+
+  <!-- Кастомное Модальное Окно Подтверждения — Уровень z-[100] -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white p-6 rounded-2xl shadow-xl border w-full max-w-md transform scale-95 transition-transform duration-200" id="confirmBox">
+      <div class="flex items-center space-x-3 mb-2">
+        <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-full">
+          <i class="fa-solid fa-circle-question text-lg"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900" id="confirmTitle">Подтверждение</h3>
+      </div>
+      <p class="text-sm text-slate-500 mt-2" id="confirmText">Вы уверены, что хотите выполнить это действие?</p>
+      <div class="flex justify-end space-x-3 mt-6">
+        <button onclick="closeConfirmModal(false)" class="px-4 py-2 border rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium transition">Отмена</button>
+        <button onclick="closeConfirmModal(true)" id="confirmBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition shadow-sm">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Кастомное Модальное Окно Отклонения с причиной — Уровень z-[100] -->
+  <div id="rejectModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white p-6 rounded-2xl shadow-xl border w-full max-w-md transform scale-95 transition-transform duration-200" id="rejectBox">
+      <div class="flex items-center space-x-3 mb-2">
+        <div class="bg-rose-50 text-rose-600 p-2.5 rounded-full">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900">Причина отказа</h3>
+      </div>
+      <p class="text-xs text-slate-400 mt-1">Опишите кратко причину отклонения кандидата на эту комнату.</p>
+      <textarea id="rejectReasonInput" placeholder="Напр. Несовпадение бытовых интересов или графика работы." class="w-full border rounded-xl p-3 mt-3 focus:ring-2 focus:ring-indigo-500 outline-none text-sm h-24 resize-none"></textarea>
+      <div class="flex justify-end space-x-3 mt-4">
+        <button onclick="closeRejectModal(false)" class="px-4 py-2 border rounded-xl text-slate-600 hover:bg-slate-50 text-sm font-medium transition">Отмена</button>
+        <button onclick="closeRejectModal(true)" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-medium transition shadow-sm">Отклонить</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Навигация -->
+  <nav class="bg-indigo-900 text-white shadow-md px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <i class="fa-solid fa-hotel text-2xl text-indigo-300"></i>
+      <span class="text-xl font-bold tracking-wide">Dorm Manager Pro</span>
+    </div>
+    <div class="flex space-x-6 text-sm font-medium">
+      <button onclick="switchTab('rooms-tab')" class="hover:text-indigo-200 transition">Комнаты</button>
+      <button onclick="switchTab('students-tab')" class="hover:text-indigo-200 transition">База студентов</button>
+      <button onclick="switchTab('log-tab')" class="hover:text-indigo-200 transition">Лог Решений</button>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto p-6">
+
+    <!-- Вкладка комнаты и мэтчинг -->
+    <div id="rooms-tab" class="tab-content">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Создание комнаты -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-between h-fit">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center">
+              <i class="fa-solid fa-circle-plus text-indigo-500 mr-2"></i>Добавить комнату
+            </h2>
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-400">Название комнаты (№)</label>
+                <input id="roomName" placeholder="Напр. 101-А" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-xs font-bold uppercase text-slate-400">Вместимость</label>
+                  <input id="roomCap" type="number" value="2" min="1" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+                <div>
+                  <label class="text-xs font-bold uppercase text-slate-400">Пол жильцов</label>
+                  <select id="roomGender" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 text-sm">
+                    <option value="Any">Любой</option>
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-400">Режим сна</label>
+                <select id="roomSleep" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 text-sm">
+                  <option value="Any">Не важно</option>
+                  <option value="Сова">Совы</option>
+                  <option value="Жаворонок">Жаворонки</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-400">Целевой Факультет</label>
+                <input id="roomFaculty" placeholder="Напр. Информатика" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 text-sm">
+              </div>
+              <div>
+                <label class="text-xs font-bold uppercase text-slate-400">Интересы комнаты (через запятую)</label>
+                <input id="roomInterests" placeholder="спорт, программирование" class="w-full border rounded-xl p-2.5 mt-1 focus:ring-2 focus:ring-indigo-500 text-sm">
+              </div>
+            </div>
+          </div>
+          <button onclick="addRoom()" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-100">
+            Создать комнату
+          </button>
+        </div>
+
+        <!-- Список комнат -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+            <h2 class="text-lg font-bold text-slate-900 mb-4 flex items-center justify-between">
+              <span><i class="fa-solid fa-bed text-indigo-500 mr-2"></i>Список свободных комнат</span>
+              <span id="roomCount" class="text-xs bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full font-bold">0 комнат</span>
+            </h2>
+            <div id="rooms" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[600px] overflow-y-auto pr-1">
+              <!-- Карточки комнат -->
+            </div>
+          </div>
+
+          <!-- Контейнер автоподбора -->
+          <div id="matchingArea" class="bg-slate-900 text-white p-6 rounded-2xl shadow-xl hidden">
+            <div class="flex justify-between items-center mb-4">
+              <div>
+                <span class="text-xs uppercase text-indigo-300 font-bold tracking-widest">Интеллектуальный Поиск</span>
+                <h3 class="text-xl font-bold mt-0.5">Кандидаты для комнаты: <span id="matchRoomTarget" class="text-teal-400">--</span></h3>
+              </div>
+              <button onclick="closeMatching()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="matches" class="space-y-3 max-h-[400px] overflow-y-auto pr-2">
+              <!-- Подходящие студенты -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладка загрузки студентов -->
+    <div id="students-tab" class="tab-content hidden">
+      <div class="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+        <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center justify-between">
+          <span><i class="fa-solid fa-users text-indigo-500 mr-2"></i>Управление студентами</span>
+          <button onclick="requestClearStudents()" class="text-xs text-rose-600 hover:underline"><i class="fa-regular fa-trash-can mr-1"></i>Очистить базу</button>
+        </h2>
+        
+        <div class="border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center bg-slate-50 hover:bg-slate-100 transition cursor-pointer relative" id="dropzone">
+          <input type="file" id="file" class="absolute inset-0 opacity-0 cursor-pointer" onchange="displayFileName()">
+          <i class="fa-solid fa-cloud-arrow-up text-4xl text-slate-300 mb-3"></i>
+          <p id="fileName" class="text-sm font-semibold text-slate-600">Перетащите CSV-файл или нажмите на область</p>
+          <p class="text-xs text-slate-400 mt-1">Сервер автоматически исцелит структуру данных при импорте.</p>
+        </div>
+
+        <button onclick="uploadCSV()" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-emerald-100">
+          Импортировать в систему
+        </button>
+
+        <div class="mt-8">
+          <h3 class="text-md font-bold mb-3 text-slate-700">Зарегистрированные студенты в системе:</h3>
+          <div id="registeredStudents" class="border rounded-xl divide-y max-h-60 overflow-y-auto text-sm text-slate-600">
+            <!-- Список загруженных -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладка принятых решений (Лог) -->
+    <div id="log-tab" class="tab-content hidden">
+      <div class="max-w-4xl mx-auto bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+        <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center">
+          <i class="fa-solid fa-clipboard-list text-indigo-500 mr-2"></i>История распределений и отказов
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b text-xs font-bold text-slate-400 uppercase">
+                <th class="pb-3">Студент</th>
+                <th class="pb-3">Комната</th>
+                <th class="pb-3">Статус</th>
+                <th class="pb-3">Причина отказа (если есть)</th>
+                <th class="pb-3 text-right">Время</th>
+              </tr>
+            </thead>
+            <tbody id="applicationLogs" class="divide-y text-sm">
+              <!-- Логи -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+let currentSelectedRoomId = null;
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById(tabId).classList.remove('hidden');
+}
+
+function displayFileName() {
+  const f = document.getElementById("file").files[0];
+  if(f) document.getElementById("fileName").innerText = f.name;
+}
+
+// --------------------
+// СИСТЕМА УВЕДОМЛЕНИЙ (TOASTS) - Без блокировок!
+// --------------------
+function showToast(message, type = "success") {
+  const container = document.getElementById("toastContainer");
+  
+  const toast = document.createElement("div");
+  toast.className = `toast-animate pointer-events-auto flex items-center p-4 rounded-xl shadow-lg border text-sm max-w-sm text-white ${
+    type === "success" ? "bg-emerald-600 border-emerald-500" :
+    type === "error" ? "bg-rose-600 border-rose-500" :
+    "bg-indigo-600 border-indigo-500"
+  }`;
+  
+  const icon = type === "success" ? "fa-circle-check" : type === "error" ? "fa-circle-exclamation" : "fa-info";
+  
+  toast.innerHTML = `
+    <i class="fa-solid ${icon} mr-3 text-lg"></i>
+    <span class="font-medium">${message}</span>
+  `;
+  
+  container.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateY(10px) scale(0.95)';
+    toast.style.transition = 'all 0.2s';
+    setTimeout(() => toast.remove(), 200);
+  }, 3500);
+}
+
+// --------------------
+// КАСТОМНЫЕ МОДАЛЬНЫЕ ОКНА (Замена confirm и prompt)
+// --------------------
+let confirmPromiseResolve;
+function showConfirm(title, text) {
+  document.getElementById("confirmTitle").innerText = title;
+  document.getElementById("confirmText").innerText = text;
+  
+  const modal = document.getElementById("confirmModal");
+  const box = document.getElementById("confirmBox");
+  
+  modal.classList.remove("hidden");
+  setTimeout(() => {
+    modal.classList.remove("opacity-0");
+    box.classList.remove("scale-95");
+  }, 10);
+  
+  return new Promise((resolve) => {
+    confirmPromiseResolve = resolve;
+  });
+}
+
+function closeConfirmModal(value) {
+  const modal = document.getElementById("confirmModal");
+  const box = document.getElementById("confirmBox");
+  
+  modal.classList.add("opacity-0");
+  box.classList.add("scale-95");
+  setTimeout(() => modal.classList.add("hidden"), 200);
+  
+  if (confirmPromiseResolve) confirmPromiseResolve(value);
+}
+
+let rejectPromiseResolve;
+function showRejectPrompt() {
+  document.getElementById("rejectReasonInput").value = "";
+  
+  const modal = document.getElementById("rejectModal");
+  const box = document.getElementById("rejectBox");
+  
+  modal.classList.remove("hidden");
+  setTimeout(() => {
+    modal.classList.remove("opacity-0");
+    box.classList.remove("scale-95");
+  }, 10);
+
+  return new Promise((resolve) => {
+    rejectPromiseResolve = resolve;
+  });
+}
+
+function closeRejectModal(isSubmitted) {
+  const modal = document.getElementById("rejectModal");
+  const box = document.getElementById("rejectBox");
+  
+  modal.classList.add("opacity-0");
+  box.classList.add("scale-95");
+  setTimeout(() => modal.classList.add("hidden"), 200);
+
+  if (!rejectPromiseResolve) return;
+  
+  if (isSubmitted) {
+    const resolveVal = document.getElementById("rejectReasonInput").value.trim() || "Без конкретной причины";
+    rejectPromiseResolve(resolveVal);
+  } else {
+    rejectPromiseResolve(null);
+  }
+}
+
+// --------------------
+// БЕЗОПАСНЫЙ РЕНДЕР ИНТЕРЕСОВ
+// --------------------
+function renderInterests(interests) {
+  if (Array.isArray(interests)) return interests.join(", ");
+  if (typeof interests === 'string') return interests;
+  return 'нет';
+}
+
+// --------------------
+// API: Rooms & CRUD
+// --------------------
+async function loadRooms() {
+  try {
+    const res = await fetch("/api/rooms");
+    const data = await res.json();
+    document.getElementById("roomCount").innerText = `${data.length} к.`;
+
+    document.getElementById("rooms").innerHTML = data.map(r => {
+      const isFull = r.occupied >= r.capacity;
+      return `
+        <div class="bg-gray-50 border border-slate-100 p-5 rounded-2xl flex flex-col justify-between transition hover:shadow-md relative">
+          <button onclick="requestDeleteRoom('${r.id}')" class="absolute top-4 right-4 text-slate-300 hover:text-rose-500 transition">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+          <div>
+            <span class="text-xs font-bold uppercase text-indigo-500">Комната</span>
+            <h3 class="text-lg font-bold text-slate-800">${r.name}</h3>
+            
+            <div class="mt-2 space-y-1 text-xs text-slate-500">
+              <div><i class="fa-solid fa-users mr-1"></i>Заселено: <b>${r.occupied} / ${r.capacity}</b> (${isFull ? 'Мест нет' : 'Свободно'})</div>
+              <div><i class="fa-solid fa-venus-mars mr-1"></i>Жильцы: <b>${r.requiredGender === 'Any' ? 'Все' : r.requiredGender === 'male' ? 'М' : 'Ж'}</b></div>
+              <div><i class="fa-solid fa-moon mr-1"></i>Сон: <b>${r.preferredSleepMode}</b></div>
+              <div><i class="fa-solid fa-graduation-cap mr-1"></i>Цель: <b>${r.preferredFaculty || 'Любой'}</b></div>
+            </div>
+          </div>
+          
+          <button onclick="startMatching('${r.id}', '${r.name}')" 
+            class="mt-4 w-full ${isFull ? 'bg-slate-200 cursor-not-allowed text-slate-400' : 'bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-md shadow-indigo-100'} font-medium text-xs py-2 rounded-xl transition"
+            ${isFull ? 'disabled' : ''}>
+            ${isFull ? 'Комната забита' : 'Начать автоподбор'}
+          </button>
+        </div>
+      `;
+    }).join("");
+  } catch (err) {
+    showToast("Не удалось загрузить комнаты", "error");
+  }
+}
+
+async function addRoom() {
+  const name = document.getElementById("roomName").value;
+  if (!name.trim()) return showToast("Укажите название комнаты!", "error");
+
+  const res = await fetch("/api/rooms", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      name,
+      capacity: document.getElementById("roomCap").value,
+      requiredGender: document.getElementById("roomGender").value,
+      preferredSleepMode: document.getElementById("roomSleep").value,
+      preferredFaculty: document.getElementById("roomFaculty").value,
+      interests: document.getElementById("roomInterests").value
+    })
+  });
+
+  if (res.ok) {
+    showToast(`Комната "${name}" успешно создана!`);
+    document.getElementById("roomName").value = '';
+    document.getElementById("roomInterests").value = '';
+    loadRooms();
+  } else {
+    showToast("Не удалось добавить комнату", "error");
+  }
+}
+
+async function requestDeleteRoom(id) {
+  const confirmed = await showConfirm(
+    "Удаление комнаты", 
+    "Вы действительно хотите удалить эту комнату? Все активные заселения по ней будут аннулированы."
+  );
+  if (!confirmed) return;
+
+  const res = await fetch(`/api/rooms/${id}`, { method: "DELETE" });
+  if (res.ok) {
+    showToast("Комната безвозвратно удалена");
+    loadRooms();
+    closeMatching();
+    loadLogs();
+  }
+}
+
+// --------------------
+// API: MATCHMAKER & DECISIONS
+// --------------------
+async function startMatching(roomId, roomName) {
+  currentSelectedRoomId = roomId;
+  document.getElementById("matchingArea").classList.remove("hidden");
+  document.getElementById("matchRoomTarget").innerText = roomName;
+  await getMatches(roomId);
+}
+
+function closeMatching() {
+  document.getElementById("matchingArea").classList.add("hidden");
+  currentSelectedRoomId = null;
+}
+
+async function getMatches(roomId) {
+  const res = await fetch(`/api/rooms/${roomId}/match`);
+  const data = await res.json();
+
+  if(data.length === 0) {
+    document.getElementById("matches").innerHTML = `<div class="text-sm text-slate-400 text-center py-4">Нет подходящих под фильтры свободных студентов.</div>`;
+    return;
+  }
+
+  document.getElementById("matches").innerHTML = data.map(s => {
+    let colorClass = "bg-rose-500";
+    if (s.score >= 70) colorClass = "bg-teal-500";
+    else if (s.score >= 40) colorClass = "bg-amber-500";
+
+    return `
+      <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex flex-col md:flex-row md:items-center justify-between text-xs space-y-3 md:space-y-0">
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-sm text-white">${s.name}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-indigo-500/20 text-indigo-300">ID: ${s.id.split('_').pop()}</span>
+          </div>
+          <p class="text-slate-400 mt-1">${s.faculty || "ВУЗ"} • Курс ${s.course || 1} • Сон: ${s.sleepMode || 'Не указан'} </p>
+          <p class="text-slate-300 mt-1 italic">Интересы: ${renderInterests(s.interests)}</p>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <div class="text-right">
+            <span class="font-bold text-sm text-white mr-1">${s.score}%</span>
+            <div class="w-16 bg-slate-700 h-1 rounded-full mt-1.5 overflow-hidden">
+              <div class="h-full ${colorClass}" style="width: ${s.score}%"></div>
+            </div>
+          </div>
+
+          <div class="flex space-x-1">
+            <button onclick="approve('${s.id}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold p-2 px-3 rounded-lg transition shadow-sm">
+              <i class="fa-solid fa-check"></i>
+            </button>
+            <button onclick="reject('${s.id}')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold p-2 px-3 rounded-lg transition shadow-sm">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function approve(studentId) {
+  const res = await fetch("/api/applications", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      studentId,
+      roomId: currentSelectedRoomId,
+      status: "approved"
+    })
+  });
+  
+  if (res.ok) {
+    showToast("Студент успешно зачислен в комнату!");
+    loadRooms();
+    getMatches(currentSelectedRoomId);
+    loadLogs();
+  } else {
+    const errorData = await res.json();
+    showToast(errorData.error || "Ошибка зачисления", "error");
+  }
+}
+
+async function reject(studentId) {
+  const reason = await showRejectPrompt();
+  if (reason === null) return; // Закрыли без подтверждения
+
+  const res = await fetch("/api/applications", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      studentId,
+      roomId: currentSelectedRoomId,
+      status: "rejected",
+      reason: reason
+    })
+  });
+  
+  if (res.ok) {
+    showToast("Заявка отклонена, студент исключен из этой комнаты", "info");
+    loadRooms();
+    getMatches(currentSelectedRoomId);
+    loadLogs();
+  }
+}
+
+// --------------------
+// CSV / БАЗА ДАННЫХ
+// --------------------
+async function uploadCSV() {
+  const fileInput = document.getElementById("file");
+  if (!fileInput.files[0]) return showToast("Сначала выберите файл!", "error");
+
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const res = await fetch("/api/students/upload", {
+    method: "POST",
+    body: formData
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    showToast(`Успешно импортировано студентов: ${data.added}`);
+    document.getElementById("file").value = "";
+    document.getElementById("fileName").innerText = "Импорт завершен!";
+    loadStudents();
+  } else {
+    showToast("Ошибка при импорте CSV", "error");
+  }
+}
+
+async function loadStudents() {
+  const res = await fetch("/api/students");
+  const data = await res.json();
+
+  document.getElementById("registeredStudents").innerHTML = data.length === 0 
+    ? "<p class='p-4 text-center text-slate-400'>База пуста</p>"
+    : data.map(s => `
+      <div class="p-3 flex justify-between items-center bg-gray-50/50">
+        <div><b>${s.name}</b> (${s.gender === 'male' ? 'М' : 'Ж'}) — ${s.faculty || "ВУЗ"}</div>
+        <div class="text-xs text-slate-400">Сон: ${s.sleepMode}</div>
+      </div>
+    `).join("");
+}
+
+async function requestClearStudents() {
+  const confirmed = await showConfirm(
+    "Очистка базы данных", 
+    "Вы действительно хотите навсегда стереть базу зарегистрированных студентов и аннулировать историю?"
+  );
+  if (!confirmed) return;
+
+  const res = await fetch("/api/students", { method: "DELETE" });
+  if (res.ok) {
+    showToast("Все данные успешно стерты!", "info");
+    loadStudents();
+    loadRooms();
+    if (currentSelectedRoomId) getMatches(currentSelectedRoomId);
+    loadLogs();
+  }
+}
+
+// --------------------
+// ИСТОРИЯ (ЛОГ)
+// --------------------
+async function loadLogs() {
+  const res = await fetch("/api/applications");
+  const data = await res.json();
+
+  document.getElementById("applicationLogs").innerHTML = data.length === 0
+    ? `<tr><td colspan="5" class="py-4 text-center text-slate-400">История ещё не содержит записей решений.</td></tr>`
+    : data.map(a => `
+      <tr class="hover:bg-slate-50 transition border-b">
+        <td class="py-3 font-semibold text-slate-800">${a.studentName}</td>
+        <td class="py-3">${a.roomName}</td>
+        <td class="py-3">
+          <span class="px-2 py-1 rounded text-xs font-bold leading-none ${a.status === 'approved' ? 'bg-emerald-100/80 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+            ${a.status === 'approved' ? 'Заселен' : 'Отказ'}
+          </span>
+        </td>
+        <td class="py-3 text-slate-500 italic max-w-xs truncate">${a.reason || '—'}</td>
+        <td class="py-3 text-right text-slate-400 text-xs">${a.timestamp}</td>
+      </tr>
+    `).join("");
+}
+
+// Инициализация скриптов
+loadRooms();
+loadStudents();
+loadLogs();
+</script>
+
+</body>
+</html>

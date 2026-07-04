@@ -1,0 +1,308 @@
+[
+  {
+    "name": "Иван Петров",
+    "gender": "мужской",
+    "birthdate": "2002-04-12",
+    "sleepMode": "ночной",
+    "faculty": "Информатика",
+    "course": 3,
+    "group": "ИС-31",
+    "studiesForm": "очная",
+    "workProjects": "стартап,стажировка",
+    "interests": [
+      "it",
+      "робототехника",
+      "игры"
+    ],
+    "id": "std_1783138636579_6fn1k_0"
+  },
+  {
+    "name": "Анна Соколова",
+    "gender": "женский",
+    "birthdate": "2003-09-21",
+    "sleepMode": "утренний",
+    "faculty": "Дизайн",
+    "course": 2,
+    "group": "ДЗ-21",
+    "studiesForm": "очная",
+    "workProjects": "фриланс",
+    "interests": [
+      "дизайн",
+      "музыка",
+      "искусство"
+    ],
+    "id": "std_1783138636579_jinkf_1"
+  },
+  {
+    "name": "Дмитрий Кузнецов",
+    "gender": "мужской",
+    "birthdate": "2001-01-30",
+    "sleepMode": "ночной",
+    "faculty": "Инженерия",
+    "course": 4,
+    "group": "ИН-41",
+    "studiesForm": "очная",
+    "workProjects": "исследования,робототехника",
+    "interests": [
+      "электроника",
+      "ии",
+      "роботы"
+    ],
+    "id": "std_1783138636579_jc26a_2"
+  },
+  {
+    "name": "Елена Морозова",
+    "gender": "женский",
+    "birthdate": "2002-07-18",
+    "sleepMode": "утренний",
+    "faculty": "Экономика",
+    "course": 3,
+    "group": "ЭК-32",
+    "studiesForm": "заочная",
+    "workProjects": "банк,аналитика",
+    "interests": [
+      "финансы",
+      "инвестиции",
+      "чтение"
+    ],
+    "id": "std_1783138636579_ht2kr_3"
+  },
+  {
+    "name": "Артём Волков",
+    "gender": "мужской",
+    "birthdate": "2000-11-05",
+    "sleepMode": "ночной",
+    "faculty": "Информатика",
+    "course": 5,
+    "group": "ИС-51",
+    "studiesForm": "очная",
+    "workProjects": "стартап,фриланс",
+    "interests": [
+      "программирование",
+      "игры",
+      "ии"
+    ],
+    "id": "std_1783138636579_gm5uu_4"
+  },
+  {
+    "name": "Мария Иванова",
+    "gender": "женский",
+    "birthdate": "2004-03-14",
+    "sleepMode": "утренний",
+    "faculty": "Медицина",
+    "course": 1,
+    "group": "МД-11",
+    "studiesForm": "очная",
+    "workProjects": "больница",
+    "interests": [
+      "биология",
+      "здоровье",
+      "спорт"
+    ],
+    "id": "std_1783138636579_95ane_5"
+  },
+  {
+    "name": "Сергей Лебедев",
+    "gender": "мужской",
+    "birthdate": "2002-12-09",
+    "sleepMode": "ночной",
+    "faculty": "Физика",
+    "course": 3,
+    "group": "ФЗ-31",
+    "studiesForm": "очная",
+    "workProjects": "лаборатория,исследования",
+    "interests": [
+      "квантовая физика",
+      "математика",
+      "ии"
+    ],
+    "id": "std_1783138636579_kdb3m_6"
+  },
+  {
+    "name": "Ольга Фёдорова",
+    "gender": "женский",
+    "birthdate": "2001-06-27",
+    "sleepMode": "утренний",
+    "faculty": "Информатика",
+    "course": 4,
+    "group": "ИС-42",
+    "studiesForm": "заочная",
+    "workProjects": "тестирование,фриланс",
+    "interests": [
+      "автоматизация",
+      "чтение",
+      "qa"
+    ],
+    "id": "std_1783138636579_ikj22_7"
+  },
+  {
+    "name": "Никита Смирнов",
+    "gender": "мужской",
+    "birthdate": "2003-02-11",
+    "sleepMode": "ночной",
+    "faculty": "Дизайн",
+    "course": 2,
+    "group": "ДЗ-22",
+    "studiesForm": "очная",
+    "workProjects": "стартап",
+    "interests": [
+      "ui/ux",
+      "музыка",
+      "игры"
+    ],
+    "id": "std_1783138636579_ffzjs_8"
+  },
+  {
+    "name": "Екатерина Волкова",
+    "gender": "женский",
+    "birthdate": "2002-08-08",
+    "sleepMode": "утренний",
+    "faculty": "Право",
+    "course": 3,
+    "group": "ПР-31",
+    "studiesForm": "очная",
+    "workProjects": "стажировка,суд",
+    "interests": [
+      "право",
+      "дебаты",
+      "чтение"
+    ],
+    "id": "std_1783138636580_op6ad_9"
+  },
+  {
+    "name": "Павел Орлов",
+    "gender": "мужской",
+    "birthdate": "2000-05-19",
+    "sleepMode": "ночной",
+    "faculty": "Информатика",
+    "course": 5,
+    "group": "ИС-52",
+    "studiesForm": "заочная",
+    "workProjects": "фриланс,стартап",
+    "interests": [
+      "кибербезопасность",
+      "ctf",
+      "ии"
+    ],
+    "id": "std_1783138636580_avgap_10"
+  },
+  {
+    "name": "София Зайцева",
+    "gender": "женский",
+    "birthdate": "2003-10-02",
+    "sleepMode": "утренний",
+    "faculty": "Инженерия",
+    "course": 2,
+    "group": "ИН-21",
+    "studiesForm": "очная",
+    "workProjects": "лаборатория",
+    "interests": [
+      "робототехника",
+      "математика",
+      "дизайн"
+    ],
+    "id": "std_1783138636580_j9efu_11"
+  },
+  {
+    "name": "Андрей Белов",
+    "gender": "мужской",
+    "birthdate": "2001-09-16",
+    "sleepMode": "ночной",
+    "faculty": "Экономика",
+    "course": 4,
+    "group": "ЭК-41",
+    "studiesForm": "очная",
+    "workProjects": "банк,аналитика",
+    "interests": [
+      "инвестиции",
+      "криптовалюта",
+      "финансы"
+    ],
+    "id": "std_1783138636580_92c4b_12"
+  },
+  {
+    "name": "Юлия Попова",
+    "gender": "женский",
+    "birthdate": "2004-01-25",
+    "sleepMode": "утренний",
+    "faculty": "Информатика",
+    "course": 1,
+    "group": "ИС-11",
+    "studiesForm": "очная",
+    "workProjects": "нет",
+    "interests": [
+      "программирование",
+      "искусство",
+      "музыка"
+    ],
+    "id": "std_1783138636580_huhiv_13"
+  },
+  {
+    "name": "Роман Киселёв",
+    "gender": "мужской",
+    "birthdate": "2002-06-03",
+    "sleepMode": "ночной",
+    "faculty": "Физика",
+    "course": 3,
+    "group": "ФЗ-32",
+    "studiesForm": "очная",
+    "workProjects": "лаборатория,исследования",
+    "interests": [
+      "астрономия",
+      "математика",
+      "ии"
+    ],
+    "id": "std_1783138636580_g6kkm_14"
+  },
+  {
+    "name": "Алина Гаврилова",
+    "gender": "женский",
+    "birthdate": "2003-04-29",
+    "sleepMode": "утренний",
+    "faculty": "Дизайн",
+    "course": 2,
+    "group": "ДЗ-23",
+    "studiesForm": "заочная",
+    "workProjects": "фриланс",
+    "interests": [
+      "иллюстрация",
+      "ui",
+      "фотография"
+    ],
+    "id": "std_1783138636580_arwp9_15"
+  },
+  {
+    "name": "Виктор Наумов",
+    "gender": "мужской",
+    "birthdate": "2001-11-22",
+    "sleepMode": "ночной",
+    "faculty": "Информатика",
+    "course": 4,
+    "group": "ИС-43",
+    "studiesForm": "очная",
+    "workProjects": "стартап,стажировка",
+    "interests": [
+      "ии",
+      "робототехника",
+      "игры"
+    ],
+    "id": "std_1783138636580_8vcvm_16"
+  },
+  {
+    "name": "Полина Сидорова",
+    "gender": "женский",
+    "birthdate": "2002-02-17",
+    "sleepMode": "утренний",
+    "faculty": "Медицина",
+    "course": 3,
+    "group": "МД-31",
+    "studiesForm": "очная",
+    "workProjects": "больница,исследования",
+    "interests": [
+      "здоровье",
+      "спорт",
+      "биология"
+    ],
+    "id": "std_1783138636580_td9b5_17"
+  }
+]
